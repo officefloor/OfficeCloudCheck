@@ -37,9 +37,9 @@ public class CheckApplication implements WoofExtensionServiceFactory, WoofExtens
 
 	/**
 	 * Setting of the application's origins, such as
-	 * <code>https://d111111abcdef8.cloudfront.net</code>, checked against each
-	 * request's <code>Origin</code>. Not set compares it with the
-	 * <code>Host</code>.
+	 * <code>https://localhost:8443</code>, checked against each request's
+	 * <code>Origin</code>. Only needed locally: behind CloudFront, the address
+	 * the deployer gives is used.
 	 */
 	public static final String ORIGINS = "officecloud.check.origins";
 
@@ -118,12 +118,10 @@ public class CheckApplication implements WoofExtensionServiceFactory, WoofExtens
 				context.getHttpSecurityArchitect(), office, (login) -> {
 					// The application's own user pool, described for the deployment
 					if (providers != null) {
-						if (origins == null) {
-							throw new IllegalStateException(PROVIDERS + " needs " + ORIGINS + " for the callback");
-						}
+						// Behind CloudFront, on the address the deployer gives
 						login.addProperty(CognitoLoginManagedObjectSource.PROPERTY_PROVIDERS, providers);
 						login.addProperty(CognitoLoginManagedObjectSource.PROPERTY_CALLBACK_URL,
-								origins.split(",")[0].trim() + "/auth/callback");
+								((origins == null) ? "" : origins.split(",")[0].trim()) + "/auth/callback");
 						String domain = setting(COGNITO_DOMAIN, null);
 						if (domain != null) {
 							login.addProperty(CognitoLoginManagedObjectSource.PROPERTY_DOMAIN, domain);
