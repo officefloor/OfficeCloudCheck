@@ -78,4 +78,3 @@ cd e2e && npm test
 Deploying for real into AWS, then removing everything afterwards. This needs OfficeCloud's deployer, an AWS account to check in, and a region.
 
 In AWS, signing in through the providers is checked by hand. Each provider needs an app registered with it, and its app id and secret given to the deployment.
-Uploading images straight to S3 also needs the bucket's address in the content security policy, which OfficeCloud's storage module does not add yet.
