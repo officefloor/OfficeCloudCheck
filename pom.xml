@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<modelVersion>4.0.0</modelVersion>
+	<name>OfficeCloud Check</name>
+	<description>An application that checks OfficeCloud and OfficeFloor working together, locally against AWS Emulator and for real in AWS.</description>
+	<groupId>net.officefloor.cloud.check</groupId>
+	<artifactId>officecloud-check</artifactId>
+	<version>1.0.0-SNAPSHOT</version>
+	<packaging>pom</packaging>
+	<licenses>
+		<license>
+			<name>Apache License, Version 2.0</name>
+			<url>https://www.apache.org/licenses/LICENSE-2.0</url>
+			<distribution>repo</distribution>
+		</license>
+	</licenses>
+	<properties>
+		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+		<maven.compiler.release>17</maven.compiler.release>
+		<officecloud-version>1.0.0-SNAPSHOT</officecloud-version>
+		<compiler-version>3.16.0</compiler-version>
+		<surefire-version>3.6.1</surefire-version>
+		<dependency-version>3.8.1</dependency-version>
+	</properties>
+	<modules>
+		<module>app</module>
+	</modules>
+	<dependencyManagement>
+		<dependencies>
+			<!-- OfficeCloud, which brings OfficeFloor and the AWS SDK -->
+			<dependency>
+				<groupId>net.officefloor.cloud</groupId>
+				<artifactId>bom</artifactId>
+				<version>${officecloud-version}</version>
+				<type>pom</type>
+				<scope>import</scope>
+			</dependency>
+		</dependencies>
+	</dependencyManagement>
+	<build>
+		<pluginManagement>
+			<plugins>
+				<plugin>
+					<groupId>org.apache.maven.plugins</groupId>
+					<artifactId>maven-compiler-plugin</artifactId>
+					<version>${compiler-version}</version>
+				</plugin>
+				<plugin>
+					<groupId>org.apache.maven.plugins</groupId>
+					<artifactId>maven-surefire-plugin</artifactId>
+					<version>${surefire-version}</version>
+				</plugin>
+				<plugin>
+					<groupId>org.apache.maven.plugins</groupId>
+					<artifactId>maven-dependency-plugin</artifactId>
+					<version>${dependency-version}</version>
+				</plugin>
+				<plugin>
+					<groupId>net.officefloor.cloud</groupId>
+					<artifactId>officecloud-maven-plugin</artifactId>
+					<version>${officecloud-version}</version>
+				</plugin>
+			</plugins>
+		</pluginManagement>
+	</build>
+</project>

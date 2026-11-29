@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<modelVersion>4.0.0</modelVersion>
+	<name>OfficeCloud Check Application</name>
+	<description>Back end of the check application: sign in, notes kept in the database, and email.</description>
+	<parent>
+		<groupId>net.officefloor.cloud.check</groupId>
+		<artifactId>officecloud-check</artifactId>
+		<version>1.0.0-SNAPSHOT</version>
+		<relativePath>..</relativePath>
+	</parent>
+	<artifactId>check-app</artifactId>
+	<dependencies>
+		<dependency>
+			<groupId>net.officefloor.web</groupId>
+			<artifactId>woof</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>net.officefloor.cloud</groupId>
+			<artifactId>officecloud_lambda</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>net.officefloor.cloud</groupId>
+			<artifactId>officecloud_secrets</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>net.officefloor.cloud</groupId>
+			<artifactId>officecloud_authentication</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>net.officefloor.cloud</groupId>
+			<artifactId>officecloud_database</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>net.officefloor.cloud</groupId>
+			<artifactId>officecloud_email</artifactId>
+		</dependency>
+		<!-- Tests -->
+		<dependency>
+			<groupId>net.officefloor.cloud</groupId>
+			<artifactId>officecloud_awsemulator</artifactId>
+			<scope>test</scope>
+		</dependency>
+		<!-- Optional in OfficeCloud, for its email test support -->
+		<dependency>
+			<groupId>software.amazon.awssdk</groupId>
+			<artifactId>ses</artifactId>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>software.amazon.awssdk</groupId>
+			<artifactId>s3</artifactId>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.junit.jupiter</groupId>
+			<artifactId>junit-jupiter</artifactId>
+			<scope>test</scope>
+		</dependency>
+	</dependencies>
+	<build>
+		<plugins>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-surefire-plugin</artifactId>
+				<configuration>
+					<!-- Where the front end and the Playwright tests are -->
+					<systemPropertyVariables>
+						<officecloud.check.root>${project.basedir}/..</officecloud.check.root>
+					</systemPropertyVariables>
+				</configuration>
+			</plugin>
+		</plugins>
+	</build>
+</project>

@@ -1,0 +1,15 @@
+{
+  "name": "officecloud-check-web",
+  "version": "1.0.0-SNAPSHOT",
+  "private": true,
+  "description": "Front end of the OfficeCloud check application.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "build": "vite build"
+  },
+  "devDependencies": {
+    "officecloud-vite-plugin": "file:../../OfficeCloud/frontend/vite-plugin",
+    "vite": "8.3.8"
+  }
+}

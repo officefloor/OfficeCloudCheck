@@ -1,0 +1,14 @@
+#!/bin/sh
+# Runs the check application locally against AWS Emulator, and opens it in
+# the default browser. Press Enter or Ctrl+C to stop.
+#
+#   CHECK_PASSWORD      password to sign in with, or asked for
+#   -Dcheck.port=8443   port of the application
+#   -Dcheck.open=false  to not open the browser
+set -e
+cd "$(dirname "$0")"
+mvn -q -pl app test-compile dependency:build-classpath \
+	-Dmdep.includeScope=test -Dmdep.outputFile=target/classpath.txt
+exec java -Dofficecloud.check.root=. "$@" \
+	-cp "app/target/test-classes:app/target/classes:$(cat app/target/classpath.txt)" \
+	net.officefloor.cloud.check.RunLocal

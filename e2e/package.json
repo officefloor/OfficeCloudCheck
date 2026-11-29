@@ -1,0 +1,14 @@
+{
+  "name": "officecloud-check-e2e",
+  "version": "1.0.0-SNAPSHOT",
+  "private": true,
+  "description": "Playwright tests of the OfficeCloud check application, run the same locally and in AWS.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.1"
+  }
+}

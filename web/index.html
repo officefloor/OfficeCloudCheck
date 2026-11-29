@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>OfficeCloud check</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <main>
+      <h1>OfficeCloud check</h1>
+
+      <section id="signed-out" hidden>
+        <h2>Sign in</h2>
+        <form id="sign-in">
+          <label>User name <input name="username" autocomplete="username" required /></label>
+          <label>Password <input name="password" type="password" autocomplete="current-password" required /></label>
+          <button type="submit">Sign in</button>
+        </form>
+      </section>
+
+      <section id="signed-in" hidden>
+        <p>Signed in as <strong id="user"></strong>. <button id="sign-out" type="button">Sign out</button></p>
+
+        <h2>Notes</h2>
+        <ul id="notes"></ul>
+        <form id="add-note">
+          <label>Note <input name="text" maxlength="1000" required /></label>
+          <button type="submit">Add note</button>
+        </form>
+
+        <h2>Email</h2>
+        <form id="send-email">
+          <label>To <input name="to" type="email" required /></label>
+          <button type="submit">Send email</button>
+        </form>
+      </section>
+
+      <p id="status" role="status"></p>
+    </main>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
