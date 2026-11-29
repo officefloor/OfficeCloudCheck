@@ -19,3 +19,14 @@ label {
 input {
   margin-left: 0.5rem;
 }
+
+#images img {
+  max-width: 12rem;
+  max-height: 12rem;
+  margin: 0.25rem;
+}
+
+#providers button {
+  display: block;
+  margin: 0.5rem 0;
+}

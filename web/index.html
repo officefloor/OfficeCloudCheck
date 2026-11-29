@@ -17,6 +17,7 @@
           <label>Password <input name="password" type="password" autocomplete="current-password" required /></label>
           <button type="submit">Sign in</button>
         </form>
+        <div id="providers"></div>
       </section>
 
       <section id="signed-in" hidden>
@@ -28,6 +29,13 @@
           <label>Note <input name="text" maxlength="1000" required /></label>
           <button type="submit">Add note</button>
         </form>
+
+        <h2>Images</h2>
+        <form id="upload-image">
+          <label>Image <input name="image" type="file" accept="image/png,image/jpeg,image/gif,image/webp" required /></label>
+          <button type="submit">Upload image</button>
+        </form>
+        <div id="images"></div>
 
         <h2>Email</h2>
         <form id="send-email">

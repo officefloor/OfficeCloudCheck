@@ -2,7 +2,6 @@
 # Runs the check application locally against AWS Emulator, and opens it in
 # the default browser. Press Enter or Ctrl+C to stop.
 #
-#   CHECK_PASSWORD      password to sign in with, or asked for
 #   -Dcheck.port=8443   port of the application
 #   -Dcheck.open=false  to not open the browser
 set -e

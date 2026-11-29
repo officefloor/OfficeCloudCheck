@@ -1,8 +1,10 @@
 package net.officefloor.cloud.check;
 
 import net.officefloor.cloud.authentication.CognitoHttpSecurity;
+import net.officefloor.cloud.authentication.CognitoLoginManagedObjectSource;
 import net.officefloor.cloud.cloudformation.AwsDeployment;
 import net.officefloor.cloud.database.DatabaseDataSourceManagedObjectSource;
+import net.officefloor.cloud.s3.FileStoreManagedObjectSource;
 import net.officefloor.cloud.secrets.SecretsManagedObjectSource;
 import net.officefloor.cloud.ses.EmailSenderManagedObjectSource;
 import net.officefloor.compile.spi.office.OfficeArchitect;
@@ -21,8 +23,9 @@ import net.officefloor.woof.WoofExtensionServiceFactory;
 
 /**
  * <p>
- * The check application: sign in with Cognito, notes kept in the database
- * through JPA, and email sent through SES.
+ * The check application: sign in with Cognito, by password or through Google,
+ * Facebook, Apple and Amazon, notes kept in the database through JPA, images
+ * kept in S3, and email sent through SES.
  * <p>
  * Every part comes from OfficeCloud, and describes its own infrastructure while
  * OfficeFloor compiles, so the same application runs locally against AWS
@@ -39,6 +42,19 @@ public class CheckApplication implements WoofExtensionServiceFactory, WoofExtens
 	 * <code>Host</code>.
 	 */
 	public static final String ORIGINS = "officecloud.check.origins";
+
+	/**
+	 * Setting of the third party providers users may sign in with, separated by
+	 * commas, such as <code>google,facebook,apple,amazon</code>. Each needs its
+	 * app id and secret from the provider. None when not set.
+	 */
+	public static final String PROVIDERS = "officecloud.check.providers";
+
+	/**
+	 * Setting of the domain of the user pool's hosted sign in, needed with
+	 * providers.
+	 */
+	public static final String COGNITO_DOMAIN = "officecloud.check.cognito.domain";
 
 	/**
 	 * Setting of the address email is sent from.
@@ -96,9 +112,23 @@ public class CheckApplication implements WoofExtensionServiceFactory, WoofExtens
 				.addOfficeManagedObject("SECRETS", ManagedObjectScope.THREAD);
 
 		// Sign in with Cognito, with the standard endpoints under /auth
-		CognitoHttpSecurity.addCognitoSecurity("COGNITO", CognitoHttpSecurity.DEFAULT_SESSIONS_TABLE,
-				setting(ORIGINS, null), context.getHttpSecurityArchitect(), office, (login) -> {
+		String origins = setting(ORIGINS, null);
+		String providers = setting(PROVIDERS, null);
+		CognitoHttpSecurity.addCognitoSecurity("COGNITO", CognitoHttpSecurity.DEFAULT_SESSIONS_TABLE, origins,
+				context.getHttpSecurityArchitect(), office, (login) -> {
 					// The application's own user pool, described for the deployment
+					if (providers != null) {
+						if (origins == null) {
+							throw new IllegalStateException(PROVIDERS + " needs " + ORIGINS + " for the callback");
+						}
+						login.addProperty(CognitoLoginManagedObjectSource.PROPERTY_PROVIDERS, providers);
+						login.addProperty(CognitoLoginManagedObjectSource.PROPERTY_CALLBACK_URL,
+								origins.split(",")[0].trim() + "/auth/callback");
+						String domain = setting(COGNITO_DOMAIN, null);
+						if (domain != null) {
+							login.addProperty(CognitoLoginManagedObjectSource.PROPERTY_DOMAIN, domain);
+						}
+					}
 				});
 		CognitoHttpSecurity.addLoginEndpoints("/auth", web, office);
 
@@ -120,12 +150,24 @@ public class CheckApplication implements WoofExtensionServiceFactory, WoofExtens
 		}
 		email.addOfficeManagedObject("EMAIL", ManagedObjectScope.THREAD);
 
+		// Files in S3, uploaded and downloaded directly by the browser
+		OfficeManagedObjectSource files = office.addOfficeManagedObjectSource("FILES",
+				FileStoreManagedObjectSource.class.getName());
+		if (origins != null) {
+			files.addProperty(FileStoreManagedObjectSource.PROPERTY_ORIGINS, origins);
+		}
+		files.addOfficeManagedObject("FILES", ManagedObjectScope.THREAD);
+
 		// The application's API
 		OfficeSection api = office.addOfficeSection("API", ClassSectionSource.class.getName(),
 				CheckApi.class.getName());
 		office.link(web.getHttpInput(false, "GET", "/api/notes").getInput(), api.getOfficeSectionInput("listNotes"));
 		office.link(web.getHttpInput(false, "POST", "/api/notes").getInput(), api.getOfficeSectionInput("addNote"));
 		office.link(web.getHttpInput(false, "POST", "/api/email").getInput(), api.getOfficeSectionInput("sendEmail"));
+		office.link(web.getHttpInput(false, "GET", "/api/images").getInput(), api.getOfficeSectionInput("listImages"));
+		office.link(web.getHttpInput(false, "POST", "/api/images").getInput(), api.getOfficeSectionInput("addImage"));
+		office.link(web.getHttpInput(false, "GET", "/api/providers").getInput(),
+				api.getOfficeSectionInput("listProviders"));
 	}
 
 }

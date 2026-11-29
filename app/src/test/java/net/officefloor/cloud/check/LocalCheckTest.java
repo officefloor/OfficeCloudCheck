@@ -2,17 +2,17 @@ package net.officefloor.cloud.check;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import java.security.SecureRandom;
-import java.util.Base64;
 import java.util.List;
 import java.util.Map;
 
 import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.extension.RegisterExtension;
 
+import net.officefloor.cloud.authentication.test.CognitoExtension;
 import net.officefloor.cloud.awsemulator.AwsEmulatorExtension;
 import net.officefloor.cloud.awsemulator.UsesAwsEmulatorTest;
 import net.officefloor.cloud.database.test.LocalDatabaseExtension;
+import net.officefloor.cloud.secrets.test.SecretsExtension;
 import net.officefloor.cloud.ses.test.EmailExtension;
 import net.officefloor.cloud.ses.test.ReceivedEmail;
 
@@ -24,45 +24,47 @@ import net.officefloor.cloud.ses.test.ReceivedEmail;
  */
 public class LocalCheckTest {
 
+	/**
+	 * Port, apart from the one <code>run-local</code> uses, so both can run.
+	 */
+	private static final int PORT = 8444;
+
 	@RegisterExtension
 	@Order(1)
 	static final AwsEmulatorExtension emulator = new AwsEmulatorExtension();
 
 	@RegisterExtension
 	@Order(2)
-	static final LocalDatabaseExtension database = new LocalDatabaseExtension(emulator);
+	static final SecretsExtension secrets = new SecretsExtension(emulator);
 
 	@RegisterExtension
 	@Order(3)
+	static final LocalDatabaseExtension database = new LocalDatabaseExtension(emulator);
+
+	@RegisterExtension
+	@Order(4)
 	static final EmailExtension email = new EmailExtension(emulator, LocalApplication.DOMAIN);
+
+	@RegisterExtension
+	@Order(5)
+	static final CognitoExtension cognito = LocalApplication.cognito(emulator, secrets, PORT);
 
 	@UsesAwsEmulatorTest
 	public void playwright() throws Exception {
-		String password = generatePassword();
 		String emailTo = "someone@" + LocalApplication.DOMAIN;
-		try (LocalApplication application = new LocalApplication(emulator, password, 0)) {
+		try (LocalApplication application = new LocalApplication(emulator, cognito, PORT)) {
 
 			// The same Playwright tests as in AWS
 			LocalApplication.npm(LocalApplication.root().resolve("e2e"),
 					Map.of("CHECK_BASE_URL", application.getUrl().toString(), "CHECK_LOCAL", "true", "CHECK_USERNAME",
-							LocalApplication.USERNAME, "CHECK_PASSWORD", password, "CHECK_EMAIL_TO", emailTo),
+							LocalApplication.USERNAME, "CHECK_PASSWORD", LocalApplication.PASSWORD, "CHECK_EMAIL_TO",
+							emailTo),
 					"test");
 
 			// The email arrived
 			List<ReceivedEmail> inbox = email.waitForInbox(emailTo, 1);
 			assertEquals(1, inbox.size(), "Email received");
 		}
-	}
-
-	/**
-	 * Generates a password for this run only. It is never logged.
-	 *
-	 * @return Password.
-	 */
-	static String generatePassword() {
-		byte[] random = new byte[18];
-		new SecureRandom().nextBytes(random);
-		return "Ck1-" + Base64.getUrlEncoder().withoutPadding().encodeToString(random);
 	}
 
 }

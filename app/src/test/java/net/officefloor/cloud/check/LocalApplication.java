@@ -8,21 +8,23 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Map;
 
-import net.officefloor.cloud.authentication.CognitoUserPoolDeployment;
+import net.officefloor.cloud.authentication.provider.AmazonSignIn;
+import net.officefloor.cloud.authentication.provider.AppleSignIn;
+import net.officefloor.cloud.authentication.provider.FacebookSignIn;
+import net.officefloor.cloud.authentication.provider.GoogleSignIn;
+import net.officefloor.cloud.authentication.test.CognitoExtension;
 import net.officefloor.cloud.awsemulator.AbstractAwsEmulatorConnectJunit;
 import net.officefloor.cloud.awsemulator.lambda.FunctionInvoker;
 import net.officefloor.cloud.awsemulator.lambda.LocalFunctionUrl;
 import net.officefloor.cloud.lambda.OfficeCloudLambda;
-import software.amazon.awssdk.services.cognitoidentityprovider.CognitoIdentityProviderClient;
-import software.amazon.awssdk.services.cognitoidentityprovider.model.AttributeType;
-import software.amazon.awssdk.services.cognitoidentityprovider.model.MessageActionType;
+import net.officefloor.cloud.secrets.test.SecretsExtension;
 
 /**
  * <p>
  * The check application running locally against AWS Emulator, with the front
  * end and the function on one origin, as CloudFront serves them.
  * <p>
- * Start the emulator, the local database and email first. The function runs
+ * Start the emulator, secrets, the local database, email and Cognito first. The function runs
  * in this JVM, through the same handler as on Lambda.
  *
  * @author Daniel Sagenschneider
@@ -40,6 +42,48 @@ public class LocalApplication implements AutoCloseable {
 	public static final String USERNAME = "check-user";
 
 	/**
+	 * Password of the user. Known, as it is only ever used locally.
+	 */
+	public static final String PASSWORD = "Local-Check-Passw0rd";
+
+	/**
+	 * Providers to sign in with, through the local stand in page.
+	 */
+	public static final String PROVIDERS = "google,facebook,apple,amazon";
+
+	/**
+	 * Path of the local stand in for Cognito's hosted sign in and the providers.
+	 */
+	public static final String SIGN_IN_PATH = "/.local/signin/";
+
+	/**
+	 * Obtains the origin of the application.
+	 *
+	 * @param port Port.
+	 * @return Origin, such as <code>https://localhost:8443</code>.
+	 */
+	public static String origin(int port) {
+		return "https://localhost:" + port;
+	}
+
+	/**
+	 * Creates the {@link CognitoExtension}, with the user and the stand in sign in
+	 * through the providers.
+	 *
+	 * @param emulator AWS Emulator.
+	 * @param secrets  {@link SecretsExtension}.
+	 * @param port     Port of the application.
+	 * @return {@link CognitoExtension}.
+	 */
+	public static CognitoExtension cognito(AbstractAwsEmulatorConnectJunit emulator, SecretsExtension secrets,
+			int port) {
+		return new CognitoExtension(emulator, secrets).user(USERNAME, PASSWORD)
+				.signInProvider(new GoogleSignIn(), new FacebookSignIn(), new AppleSignIn(), new AmazonSignIn())
+				.callbackUrl(origin(port) + "/auth/callback")
+				.signInPage(origin(port) + SIGN_IN_PATH + "oauth2/authorize");
+	}
+
+	/**
 	 * Obtains the root folder of the repository.
 	 *
 	 * @return Root folder.
@@ -54,11 +98,13 @@ public class LocalApplication implements AutoCloseable {
 	 * Starts the application.
 	 *
 	 * @param emulator AWS Emulator, already started.
-	 * @param password Password of the user to make. Never logged.
-	 * @param port     Port of the application, or <code>0</code> for any.
+	 * @param cognito  {@link CognitoExtension}, from {@link #cognito}, already set
+	 *                 up with the emulator.
+	 * @param port     Port of the application.
 	 * @throws Exception If fails to start.
 	 */
-	public LocalApplication(AbstractAwsEmulatorConnectJunit emulator, String password, int port) throws Exception {
+	public LocalApplication(AbstractAwsEmulatorConnectJunit emulator, CognitoExtension cognito, int port)
+			throws Exception {
 		Path root = root();
 
 		// Build the front end, with its definition
@@ -68,22 +114,13 @@ public class LocalApplication implements AutoCloseable {
 		}
 
 		// Open the application, which deploys what it describes to the emulator
+		System.setProperty(CheckApplication.ORIGINS, origin(port));
+		System.setProperty(CheckApplication.PROVIDERS, PROVIDERS);
+		System.setProperty(CheckApplication.COGNITO_DOMAIN, cognito.getDomain());
 		System.setProperty(CheckApplication.EMAIL_FROM, "check@" + DOMAIN);
 		System.setProperty(CheckApplication.EMAIL_ROUTE53, "true");
 		OfficeCloudLambda.open();
 		try {
-
-			// The user to sign in as
-			String userPoolId = emulator.getDeployment().getSetting(
-					CognitoUserPoolDeployment.userPoolIdSetting(CognitoUserPoolDeployment.DEFAULT_USER_POOL));
-			try (CognitoIdentityProviderClient cognito = emulator.client(CognitoIdentityProviderClient.builder())) {
-				cognito.adminCreateUser((request) -> request.userPoolId(userPoolId).username(USERNAME)
-						.messageAction(MessageActionType.SUPPRESS)
-						.userAttributes(AttributeType.builder().name("email").value(USERNAME + "@" + DOMAIN).build(),
-								AttributeType.builder().name("email_verified").value("true").build()));
-				cognito.adminSetUserPassword((request) -> request.userPoolId(userPoolId).username(USERNAME)
-						.password(password).permanent(true));
-			}
 
 			// Front end and function on one origin, as CloudFront serves them
 			FunctionInvoker function = (event) -> {
@@ -93,7 +130,9 @@ public class LocalApplication implements AutoCloseable {
 				return response.toString(StandardCharsets.UTF_8);
 			};
 			this.frontDoor = new LocalFunctionUrl(new LocalFunctionUrl.Configuration(function)
-					.frontEnd(root.resolve("web/dist"), "/api/", "/auth/").port(port));
+					.frontEnd(root.resolve("web/dist"), "/api/", "/auth/").route(SIGN_IN_PATH, cognito.getSignInPage())
+					// The emulator's S3 refuses browsers from another site, so on this one
+					.storage(emulator.getEndpoint(), emulator.getTrustManagers()).port(port));
 
 		} catch (Exception ex) {
 			OfficeCloudLambda.close();

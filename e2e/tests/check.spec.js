@@ -17,7 +17,7 @@ async function signIn(page) {
   await page.goto('/');
   await page.getByLabel('User name').fill(username);
   await page.getByLabel('Password').fill(password);
-  await page.getByRole('button', { name: 'Sign in' }).click();
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
   await expect(page.getByText(`Signed in as ${username}`)).toBeVisible();
 }
 
@@ -33,7 +33,7 @@ test('front end served with security headers', async ({ page }) => {
     expect(headers['x-frame-options']).toBe('DENY');
   }
   await expect(page.getByRole('heading', { name: 'OfficeCloud check' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Sign in' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Sign in', exact: true })).toBeVisible();
 
   // The front end's own routes return the page
   const route = await page.goto('/account/settings');
@@ -45,7 +45,7 @@ test('wrong password refused', async ({ page }) => {
   await page.goto('/');
   await page.getByLabel('User name').fill(username);
   await page.getByLabel('Password').fill('not-the-password');
-  await page.getByRole('button', { name: 'Sign in' }).click();
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
   await expect(page.getByRole('status')).toContainText('Sign in failed');
 });
 
@@ -70,9 +70,47 @@ test('signs in, keeps a note in the database, and signs out', async ({ page }) =
 
   // Signed out
   await page.getByRole('button', { name: 'Sign out' }).click();
-  await expect(page.getByRole('button', { name: 'Sign in' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Sign in', exact: true })).toBeVisible();
   const notes = await page.request.get('/api/notes');
   expect(notes.status()).toBe(401);
+});
+
+// Signing in through a provider needs real accounts in AWS, so is checked by hand there
+for (const provider of ['Google', 'Facebook', 'Apple', 'Amazon']) {
+  test(`signs in with ${provider}`, async ({ page }) => {
+    test.skip(!isLocal, 'Checked by hand in AWS');
+    await page.goto('/');
+    await page.getByRole('button', { name: `Sign in with ${provider}` }).click();
+
+    // Local stand in for Cognito and the provider
+    await expect(page.getByRole('heading', { name: /Sign in with/ })).toBeVisible();
+    await page.getByRole('button', { name: `Continue as ${username}` }).click();
+
+    // Back in the application, signed in
+    await expect(page.getByText(`Signed in as ${username}`)).toBeVisible();
+    await page.getByRole('button', { name: 'Sign out' }).click();
+    await expect(page.getByRole('button', { name: 'Sign in', exact: true })).toBeVisible();
+  });
+}
+
+// A 1 by 1 pixel PNG
+const PIXEL = Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
+  'base64'
+);
+
+test('uploads an image and shows it', async ({ page }) => {
+  await signIn(page);
+  const before = await page.getByRole('img', { name: 'Uploaded image' }).count();
+  await page.getByLabel('Image').setInputFiles({ name: 'pixel.png', mimeType: 'image/png', buffer: PIXEL });
+  await page.getByRole('button', { name: 'Upload image' }).click();
+  await expect(page.getByRole('status')).toHaveText('Image uploaded');
+
+  // Shown, straight from S3
+  const images = page.getByRole('img', { name: 'Uploaded image' });
+  await expect(images).toHaveCount(before + 1);
+  const last = images.last();
+  await expect.poll(() => last.evaluate((img) => img.complete && img.naturalWidth)).toBe(1);
 });
 
 test('sends an email', async ({ page }) => {
