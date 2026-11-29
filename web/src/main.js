@@ -5,6 +5,11 @@
 
 const status = document.getElementById('status');
 
+// Shows failures apart from successes
+new MutationObserver(() => {
+  status.classList.toggle('failed', /failed/i.test(status.textContent));
+}).observe(status, { childList: true, characterData: true, subtree: true });
+
 /**
  * SHA 256 of the body, in hex. CloudFront signs requests to the function
  * URL, and needs it for a request with a body.

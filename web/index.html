@@ -7,121 +7,138 @@
     <link rel="stylesheet" href="/src/style.css" />
   </head>
   <body>
-    <main>
+    <header class="top">
+      <a href="https://officefloor.net"><img class="logo" src="/officefloor-banner.png" alt="OfficeFloor" /></a>
+      <a class="link-button" href="https://github.com/officefloor/OfficeCloudCheck">Source</a>
+    </header>
+
+    <div class="banner">
       <h1>OfficeCloud check</h1>
-      <p class="intro">
+      <p class="banner-subtitle">
         Each part of this page uses one OfficeCloud service. Below each part is what it checks, how it works in AWS, and
         how it differs when run locally against AWS Emulator.
       </p>
+    </div>
 
+    <main>
       <section id="signed-out" hidden>
-        <h2>Sign in</h2>
-        <form id="sign-in">
-          <label>User name <input name="username" autocomplete="username" required /></label>
-          <label>Password <input name="password" type="password" autocomplete="current-password" required /></label>
-          <button type="submit">Sign in</button>
-        </form>
-        <div class="explain">
-          <p>
-            <strong>Checks</strong> Amazon Cognito, through <code>officecloud_authentication</code>. Signing in sends the
-            user name and password to the API, which checks them with the Cognito user pool. A wrong password is refused.
-          </p>
-          <p>
-            <strong>In AWS</strong> The tokens Cognito gives never reach the browser. They are kept in a session on the
-            server, in DynamoDB, encrypted with a key held in Parameter Store. The browser only gets a session cookie the
-            page cannot read. WAF blocks an address that tries to sign in too often.
-          </p>
-          <p><strong>Locally</strong> Cognito, DynamoDB and Parameter Store are in AWS Emulator.</p>
+        <div class="card">
+          <h2>Sign in</h2>
+          <form id="sign-in">
+            <label>User name <input name="username" autocomplete="username" required /></label>
+            <label>Password <input name="password" type="password" autocomplete="current-password" required /></label>
+            <button type="submit">Sign in</button>
+          </form>
+          <div class="explain">
+            <p>
+              <strong>Checks</strong> Amazon Cognito, through <code>officecloud_authentication</code>. Signing in sends the
+              user name and password to the API, which checks them with the Cognito user pool. A wrong password is refused.
+            </p>
+            <p>
+              <strong>In AWS</strong> The tokens Cognito gives never reach the browser. They are kept in a session on the
+              server, in DynamoDB, encrypted with a key held in Parameter Store. The browser only gets a session cookie the
+              page cannot read. WAF blocks an address that tries to sign in too often.
+            </p>
+            <p><strong>Locally</strong> Cognito, DynamoDB and Parameter Store are in AWS Emulator.</p>
+          </div>
         </div>
 
-        <h2>Providers</h2>
-        <div id="providers"></div>
-        <div class="explain">
-          <p>
-            <strong>Checks</strong> Cognito signing users in through Google, Facebook, Apple and Amazon. The button goes to
-            the API, which sends the browser to Cognito and the provider, then back to the application, signed in.
-          </p>
-          <p>
-            <strong>In AWS</strong> Cognito's hosted sign in talks to the real provider. Checked by hand, as automated tests
-            cannot use real accounts. Each provider needs an app registered with it.
-          </p>
-          <p>
-            <strong>Locally</strong> A page on this site stands in for Cognito's hosted sign in and the provider, and offers
-            the test user. Choosing it returns a real code from Cognito in AWS Emulator.
-          </p>
+        <div class="card">
+          <h2>Providers</h2>
+          <div id="providers"></div>
+          <div class="explain">
+            <p>
+              <strong>Checks</strong> Cognito signing users in through Google, Facebook, Apple and Amazon. The button goes to
+              the API, which sends the browser to Cognito and the provider, then back to the application, signed in.
+            </p>
+            <p>
+              <strong>In AWS</strong> Cognito's hosted sign in talks to the real provider. Checked by hand, as automated tests
+              cannot use real accounts. Each provider needs an app registered with it.
+            </p>
+            <p>
+              <strong>Locally</strong> A page on this site stands in for Cognito's hosted sign in and the provider, and offers
+              the test user. Choosing it returns a real code from Cognito in AWS Emulator.
+            </p>
+          </div>
         </div>
       </section>
 
       <section id="signed-in" hidden>
-        <p>Signed in as <strong id="user"></strong>. <button id="sign-out" type="button">Sign out</button></p>
+        <p class="who"><span>Signed in as <strong id="user"></strong></span> <button id="sign-out" class="secondary" type="button">Sign out</button></p>
 
-        <h2>Notes</h2>
-        <ul id="notes"></ul>
-        <form id="add-note">
-          <label>Note <input name="text" maxlength="1000" required /></label>
-          <button type="submit">Add note</button>
-        </form>
-        <div class="explain">
-          <p>
-            <strong>Checks</strong> the database, through <code>officecloud_database</code>. Each note is saved through JPA
-            and read back, for the signed in user only. Reloading the page shows it is really kept.
-          </p>
-          <p>
-            <strong>In AWS</strong> Aurora DSQL. The function connects with a short lived token from its own role, so no
-            database password exists.
-          </p>
-          <p>
-            <strong>Locally</strong> PostgreSQL 16 in Docker, as AWS Emulator's DSQL cannot yet run JPA. The cluster is
-            still created in the emulator.
-          </p>
+        <div class="card">
+          <h2>Notes</h2>
+          <ul id="notes"></ul>
+          <form id="add-note">
+            <label>Note <input name="text" maxlength="1000" required /></label>
+            <button type="submit">Add note</button>
+          </form>
+          <div class="explain">
+            <p>
+              <strong>Checks</strong> the database, through <code>officecloud_database</code>. Each note is saved through JPA
+              and read back, for the signed in user only. Reloading the page shows it is really kept.
+            </p>
+            <p>
+              <strong>In AWS</strong> Aurora DSQL. The function connects with a short lived token from its own role, so no
+              database password exists.
+            </p>
+            <p>
+              <strong>Locally</strong> PostgreSQL 16 in Docker, as AWS Emulator's DSQL cannot yet run JPA. The cluster is
+              still created in the emulator.
+            </p>
+          </div>
         </div>
 
-        <h2>Images</h2>
-        <form id="upload-image">
-          <label>Image <input name="image" type="file" accept="image/png,image/jpeg,image/gif,image/webp" required /></label>
-          <button type="submit">Upload image</button>
-        </form>
-        <div id="images"></div>
-        <div class="explain">
-          <p>
-            <strong>Checks</strong> Amazon S3, through <code>officecloud_storage</code>. The API gives the browser an
-            address that allows one upload, of exactly this size and kind, for 10 minutes. The browser sends the image
-            straight to S3, not through the API. Images are then shown straight from S3, through addresses that also expire.
-          </p>
-          <p>
-            <strong>In AWS</strong> The bucket is private. The bucket's CORS rules let only this site upload, and the
-            page's content security policy lets it reach only this bucket.
-          </p>
-          <p>
-            <strong>Locally</strong> AWS Emulator's S3 refuses browsers from another site, so it is served through this
-            site instead. CORS and the content security policy are only checked in AWS.
-          </p>
+        <div class="card">
+          <h2>Images</h2>
+          <form id="upload-image">
+            <label>Image <input name="image" type="file" accept="image/png,image/jpeg,image/gif,image/webp" required /></label>
+            <button type="submit">Upload image</button>
+          </form>
+          <div id="images"></div>
+          <div class="explain">
+            <p>
+              <strong>Checks</strong> Amazon S3, through <code>officecloud_storage</code>. The API gives the browser an
+              address that allows one upload, of exactly this size and kind, for 10 minutes. The browser sends the image
+              straight to S3, not through the API. Images are then shown straight from S3, through addresses that also expire.
+            </p>
+            <p>
+              <strong>In AWS</strong> The bucket is private. The bucket's CORS rules let only this site upload, and the
+              page's content security policy lets it reach only this bucket.
+            </p>
+            <p>
+              <strong>Locally</strong> AWS Emulator's S3 refuses browsers from another site, so it is served through this
+              site instead. CORS and the content security policy are only checked in AWS.
+            </p>
+          </div>
         </div>
 
-        <h2>Email</h2>
-        <form id="send-email">
-          <label>To <input name="to" type="email" required /></label>
-          <button type="submit">Send email</button>
-        </form>
-        <div class="explain">
-          <p>
-            <strong>Checks</strong> Amazon SES, through <code>officecloud_email</code>. The API sends an email to the
-            address given.
-          </p>
-          <p>
-            <strong>In AWS</strong> Sent from a verified address. While the account is in SES's sandbox, the address it is
-            sent to must be verified too. Check your inbox.
-          </p>
-          <p>
-            <strong>Locally</strong> Sent through SES in AWS Emulator. Email to an address at <code>example.com</code> is
-            received there, and the automated check reads it.
-          </p>
+        <div class="card">
+          <h2>Email</h2>
+          <form id="send-email">
+            <label>To <input name="to" type="email" required /></label>
+            <button type="submit">Send email</button>
+          </form>
+          <div class="explain">
+            <p>
+              <strong>Checks</strong> Amazon SES, through <code>officecloud_email</code>. The API sends an email to the
+              address given.
+            </p>
+            <p>
+              <strong>In AWS</strong> Sent from a verified address. While the account is in SES's sandbox, the address it is
+              sent to must be verified too. Check your inbox.
+            </p>
+            <p>
+              <strong>Locally</strong> Sent through SES in AWS Emulator. Email to an address at <code>example.com</code> is
+              received there, and the automated check reads it.
+            </p>
+          </div>
         </div>
       </section>
 
       <p id="status" role="status"></p>
 
-      <section class="hosting">
+      <section class="card hosting">
         <h2>Hosting</h2>
         <div class="explain">
           <p>
@@ -142,6 +159,11 @@
         </div>
       </section>
     </main>
+
+    <footer>
+      Part of <a href="https://officefloor.net">OfficeFloor</a>. Checks
+      <a href="https://github.com/officefloor/OfficeCloud">OfficeCloud</a> for real.
+    </footer>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>
