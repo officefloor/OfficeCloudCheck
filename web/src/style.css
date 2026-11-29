@@ -30,3 +30,24 @@ input {
   display: block;
   margin: 0.5rem 0;
 }
+
+.intro {
+  color: #444;
+}
+
+.explain {
+  margin: 0.75rem 0 1.5rem;
+  padding: 0.5rem 0.75rem;
+  border-left: 3px solid #8aa4c8;
+  background: #f3f6fa;
+  font-size: 0.9rem;
+  color: #333;
+}
+
+.explain p {
+  margin: 0.4rem 0;
+}
+
+.hosting {
+  margin-top: 2rem;
+}

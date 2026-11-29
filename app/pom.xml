@@ -58,6 +58,13 @@
 			<artifactId>s3</artifactId>
 			<scope>test</scope>
 		</dependency>
+		<!-- Shows what libraries log through SLF4J, such as the connection pool -->
+		<dependency>
+			<groupId>org.slf4j</groupId>
+			<artifactId>slf4j-jdk14</artifactId>
+			<version>2.0.7</version>
+			<scope>test</scope>
+		</dependency>
 		<dependency>
 			<groupId>org.junit.jupiter</groupId>
 			<artifactId>junit-jupiter</artifactId>
@@ -73,6 +80,7 @@
 					<!-- Where the front end and the Playwright tests are -->
 					<systemPropertyVariables>
 						<officecloud.check.root>${project.basedir}/..</officecloud.check.root>
+						<hikaricp.configurationFile>${project.basedir}/src/test/resources/hikari-leak-detection.properties</hikaricp.configurationFile>
 					</systemPropertyVariables>
 				</configuration>
 			</plugin>
