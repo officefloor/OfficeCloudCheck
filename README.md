@@ -73,8 +73,16 @@ Against any running copy of the application:
 cd e2e && npm test
 ```
 
-## Next
+## Checking in AWS
 
-Deploying for real into AWS, then removing everything afterwards. This needs OfficeCloud's deployer, an AWS account to check in, and a region.
+```
+CHECK_AWS_PROFILE=<profile> CHECK_EMAIL=<your address> ./aws-check
+```
 
-In AWS, signing in through the providers is checked by hand. Each provider needs an app registered with it, and its app id and secret given to the deployment.
+This builds the front end and the application, deploys them into AWS with `officecloud:deploy`, makes the user with a password for that run only, waits for CloudFront, runs the same Playwright tests against the address, then removes everything with `officecloud:destroy`.
+
+* `CHECK_AWS_PROFILE` is the AWS profile to sign in with, such as one set up with `aws configure sso` for the check account. The AWS command line is only used by you, to sign in. The deployer uses the Java SDK.
+* `CHECK_EMAIL` is your own address. Email is sent from it and to it. The first time, SES emails it a link to follow, so the email check fails until it is followed. The verification is kept when the application is removed, so it is followed only once.
+* `./aws-check --keep` leaves the application deployed, to look at it in a browser. `./aws-check --destroy` removes it afterwards.
+
+It runs in `us-east-1`. A first deployment takes some minutes, mostly CloudFront. Signing in through the providers is checked by hand in AWS: each provider needs an app registered with it, its app id and secret given through `OFFICECLOUD_SECRET_<NAME>` environment variables, and a Cognito domain.

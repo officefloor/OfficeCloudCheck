@@ -47,6 +47,12 @@
 			<artifactId>officecloud_awsemulator</artifactId>
 			<scope>test</scope>
 		</dependency>
+		<!-- Reaching AWS for the check in AWS -->
+		<dependency>
+			<groupId>net.officefloor.cloud</groupId>
+			<artifactId>officecloud_deployer</artifactId>
+			<scope>test</scope>
+		</dependency>
 		<!-- Optional in OfficeCloud, for its email test support -->
 		<dependency>
 			<groupId>software.amazon.awssdk</groupId>
@@ -73,6 +79,26 @@
 	</dependencies>
 	<build>
 		<plugins>
+			<!-- Describes the application's infrastructure while building, and deploys it -->
+			<plugin>
+				<groupId>net.officefloor.cloud</groupId>
+				<artifactId>officecloud-maven-plugin</artifactId>
+				<configuration>
+					<components>
+						<component>.</component>
+						<component>../web</component>
+					</components>
+					<application>officecloud-check</application>
+					<region>us-east-1</region>
+				</configuration>
+				<executions>
+					<execution>
+						<goals>
+							<goal>describe</goal>
+						</goals>
+					</execution>
+				</executions>
+			</plugin>
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-surefire-plugin</artifactId>

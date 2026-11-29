@@ -68,6 +68,14 @@ public class CheckApplication implements WoofExtensionServiceFactory, WoofExtens
 	public static final String EMAIL_ROUTE53 = "officecloud.check.email.route53";
 
 	/**
+	 * Setting of what SES verifies: <code>address</code>, only the address email
+	 * is sent from, as in AWS where it is a person's own; or <code>domain</code>,
+	 * as locally. Defaults to <code>domain</code> when in Route 53, otherwise
+	 * <code>address</code>.
+	 */
+	public static final String EMAIL_VERIFY = "officecloud.check.email.verify";
+
+	/**
 	 * Address email is sent from when not set.
 	 */
 	public static final String DEFAULT_EMAIL_FROM = "check@example.com";
@@ -107,6 +115,16 @@ public class CheckApplication implements WoofExtensionServiceFactory, WoofExtens
 		OfficeArchitect office = context.getOfficeArchitect();
 		WebArchitect web = context.getWebArchitect();
 
+		// Settings given when built also reach the function on Lambda
+		AwsDeployment.getCurrent().ifPresent((deployment) -> {
+			for (String name : new String[] { EMAIL_FROM, EMAIL_VERIFY, PROVIDERS, COGNITO_DOMAIN }) {
+				String value = setting(name, null);
+				if (value != null) {
+					deployment.getTemplate().setting(name, value);
+				}
+			}
+		});
+
 		// Secrets, kept in Parameter Store
 		office.addOfficeManagedObjectSource("SECRETS", SecretsManagedObjectSource.class.getName())
 				.addOfficeManagedObject("SECRETS", ManagedObjectScope.THREAD);
@@ -143,9 +161,12 @@ public class CheckApplication implements WoofExtensionServiceFactory, WoofExtens
 		OfficeManagedObjectSource email = office.addOfficeManagedObjectSource("EMAIL",
 				EmailSenderManagedObjectSource.class.getName());
 		email.addProperty(EmailSenderManagedObjectSource.PROPERTY_FROM, setting(EMAIL_FROM, DEFAULT_EMAIL_FROM));
-		if (Boolean.parseBoolean(setting(EMAIL_ROUTE53, "false"))) {
+		boolean isRoute53 = Boolean.parseBoolean(setting(EMAIL_ROUTE53, "false"));
+		if (isRoute53) {
 			email.addProperty(EmailSenderManagedObjectSource.PROPERTY_ROUTE53, "true");
 		}
+		email.addProperty(EmailSenderManagedObjectSource.PROPERTY_VERIFY,
+				setting(EMAIL_VERIFY, isRoute53 ? "domain" : "address"));
 		email.addOfficeManagedObject("EMAIL", ManagedObjectScope.THREAD);
 
 		// Files in S3, uploaded and downloaded directly by the browser

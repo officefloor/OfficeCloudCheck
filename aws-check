@@ -1,0 +1,45 @@
+#!/bin/sh
+# Deploys the check application into AWS, runs the same Playwright tests as
+# locally against it, then removes everything.
+#
+#   CHECK_AWS_PROFILE  AWS profile to sign in with, such as from
+#                      aws configure sso
+#   CHECK_EMAIL        Your email address. Email is sent from and to it. The
+#                      first time, SES emails it a link to follow.
+#
+#   ./aws-check           deploy, check, then remove
+#   ./aws-check --keep    deploy and check, leaving it deployed
+#   ./aws-check --destroy remove what --keep left
+set -e
+cd "$(dirname "$0")"
+: "${CHECK_AWS_PROFILE:?Set CHECK_AWS_PROFILE to the AWS profile to sign in with}"
+PLUGIN=net.officefloor.cloud:officecloud-maven-plugin:1.0.0-SNAPSHOT
+SIGN_IN="-Dofficecloud.profile=$CHECK_AWS_PROFILE"
+
+destroy() {
+	echo "Removing the check application from AWS"
+	mvn -q -pl app "$PLUGIN:destroy" "$SIGN_IN"
+}
+if [ "$1" = "--destroy" ]; then
+	destroy
+	exit 0
+fi
+: "${CHECK_EMAIL:?Set CHECK_EMAIL to your email address}"
+
+# Build the front end, and the application, describing it with the address
+# email is sent from
+(cd web && npm install --no-audit --no-fund > /dev/null && npm run build)
+(cd e2e && npm install --no-audit --no-fund > /dev/null)
+mvn -q -pl app -am install -DskipTests "-Dofficecloud.check.email.from=$CHECK_EMAIL"
+
+# Deploy, removing everything afterwards unless kept
+if [ "$1" != "--keep" ]; then
+	trap destroy EXIT
+fi
+mvn -pl app "$PLUGIN:deploy" "$SIGN_IN"
+
+# Check it, with the same Playwright tests as locally
+mvn -q -pl app dependency:build-classpath -Dmdep.includeScope=test -Dmdep.outputFile=target/classpath.txt
+java -Dofficecloud.check.root=. \
+	-cp "app/target/test-classes:app/target/classes:$(cat app/target/classpath.txt)" \
+	net.officefloor.cloud.check.AwsCheck
