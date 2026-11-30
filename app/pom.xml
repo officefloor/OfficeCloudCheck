@@ -53,15 +53,10 @@
 			<artifactId>officecloud_deployer</artifactId>
 			<scope>test</scope>
 		</dependency>
-		<!-- Optional in OfficeCloud, for its email test support -->
+		<!-- Optional in OfficeCloud, for its email test support. S3, which it also needs, comes from storage. Never give S3 a test scope here: Maven would then leave it out of the deployed code, which storage needs -->
 		<dependency>
 			<groupId>software.amazon.awssdk</groupId>
 			<artifactId>ses</artifactId>
-			<scope>test</scope>
-		</dependency>
-		<dependency>
-			<groupId>software.amazon.awssdk</groupId>
-			<artifactId>s3</artifactId>
 			<scope>test</scope>
 		</dependency>
 		<!-- Shows what libraries log through SLF4J, such as the connection pool -->
@@ -89,13 +84,21 @@
 						<component>../web</component>
 					</components>
 					<application>officecloud-check</application>
-					<region>us-east-1</region>
+					<region>ap-southeast-2</region>
 				</configuration>
 				<executions>
 					<execution>
 						<goals>
 							<goal>describe</goal>
 						</goals>
+						<configuration>
+							<properties>
+								<!-- No CloudFront plan, so removing a check deletes its distribution straight away. A plan's subscription must be cancelled first, and a paid one only ends with the month. WAF is then charged by the hour, cents a run -->
+								<officecloud.cloudfront.plan>none</officecloud.cloudfront.plan>
+								<!-- More memory gives more CPU, so starting fits inside the timeout: over 30 seconds at 512 MB -->
+								<officecloud.lambda.memory>2048</officecloud.lambda.memory>
+							</properties>
+						</configuration>
 					</execution>
 				</executions>
 			</plugin>
