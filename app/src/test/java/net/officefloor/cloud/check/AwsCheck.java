@@ -13,7 +13,7 @@ import java.util.Map;
 
 import net.officefloor.cloud.authentication.CognitoUserPoolDeployment;
 import net.officefloor.cloud.cloudformation.CloudFormationTemplate;
-import net.officefloor.cloud.deployer.AwsAccess;
+import net.officefloor.build.deployer.AwsAccess;
 import software.amazon.awssdk.regions.Region;
 import software.amazon.awssdk.services.cloudformation.CloudFormationClient;
 import software.amazon.awssdk.services.cloudformation.model.Output;
@@ -50,7 +50,7 @@ public class AwsCheck {
 		Path root = LocalApplication.root();
 
 		// Where it was deployed
-		Path deployed = root.resolve("app/target/officecloud/production/deployed.json");
+		Path deployed = root.resolve("app/target/officebuild/production/deployed.json");
 		@SuppressWarnings("unchecked")
 		Map<String, Object> details = new ObjectMapper().readValue(Files.readString(deployed), Map.class);
 		String address = (String) details.get("Address");

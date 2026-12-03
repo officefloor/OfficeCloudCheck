@@ -13,8 +13,8 @@
 set -e
 cd "$(dirname "$0")"
 : "${CHECK_AWS_PROFILE:?Set CHECK_AWS_PROFILE to the AWS profile to sign in with}"
-PLUGIN=net.officefloor.cloud:officecloud-maven-plugin:1.0.0-SNAPSHOT
-SIGN_IN="-Dofficecloud.profile=$CHECK_AWS_PROFILE"
+PLUGIN=net.officefloor.build:officebuild-maven-plugin:1.0.0-SNAPSHOT
+SIGN_IN="-Dofficebuild.profile=$CHECK_AWS_PROFILE"
 
 destroy() {
 	echo "Removing the check application from AWS"

@@ -14,6 +14,6 @@ The rules of OfficeCloud apply here too: see `~/OfficeCloud/CLAUDE.md`. In parti
 
 This repository depends on OfficeCloud, and later on OfficePayment and others. They never depend on it.
 
-Build with `mvn verify`. It needs Docker, Node 20 or later, and OfficeCloud's snapshot installed.
+Build with `mvn verify`. It needs Docker, Node 20 or later, and the snapshots of OfficeCloud and OfficeBuild installed, in that order. OfficeBuild holds the tools that deploy it.
 
 Commit directly to `main`, only when asked.

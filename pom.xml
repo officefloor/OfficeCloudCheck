@@ -20,6 +20,7 @@
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 		<maven.compiler.release>17</maven.compiler.release>
 		<officecloud-version>1.0.0-SNAPSHOT</officecloud-version>
+		<officebuild-version>1.0.0-SNAPSHOT</officebuild-version>
 		<compiler-version>3.16.0</compiler-version>
 		<surefire-version>3.6.1</surefire-version>
 		<dependency-version>3.8.1</dependency-version>
@@ -34,6 +35,14 @@
 				<groupId>net.officefloor.cloud</groupId>
 				<artifactId>bom</artifactId>
 				<version>${officecloud-version}</version>
+				<type>pom</type>
+				<scope>import</scope>
+			</dependency>
+			<!-- OfficeBuild, the tools to deploy it, used by the check in AWS -->
+			<dependency>
+				<groupId>net.officefloor.build</groupId>
+				<artifactId>bom</artifactId>
+				<version>${officebuild-version}</version>
 				<type>pom</type>
 				<scope>import</scope>
 			</dependency>
@@ -61,6 +70,11 @@
 					<groupId>net.officefloor.cloud</groupId>
 					<artifactId>officecloud-maven-plugin</artifactId>
 					<version>${officecloud-version}</version>
+				</plugin>
+				<plugin>
+					<groupId>net.officefloor.build</groupId>
+					<artifactId>officebuild-maven-plugin</artifactId>
+					<version>${officebuild-version}</version>
 				</plugin>
 			</plugins>
 		</pluginManagement>

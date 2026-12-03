@@ -49,8 +49,8 @@
 		</dependency>
 		<!-- Reaching AWS for the check in AWS -->
 		<dependency>
-			<groupId>net.officefloor.cloud</groupId>
-			<artifactId>officecloud_deployer</artifactId>
+			<groupId>net.officefloor.build</groupId>
+			<artifactId>officebuild_deployer</artifactId>
 			<scope>test</scope>
 		</dependency>
 		<!-- Optional in OfficeCloud, for its email test support. S3, which it also needs, comes from storage. Never give S3 a test scope here: Maven would then leave it out of the deployed code, which storage needs -->
@@ -74,18 +74,10 @@
 	</dependencies>
 	<build>
 		<plugins>
-			<!-- Describes the application's infrastructure while building, and deploys it -->
+			<!-- Describes the application's infrastructure while building -->
 			<plugin>
 				<groupId>net.officefloor.cloud</groupId>
 				<artifactId>officecloud-maven-plugin</artifactId>
-				<configuration>
-					<components>
-						<component>.</component>
-						<component>../web</component>
-					</components>
-					<application>officecloud-check</application>
-					<region>ap-southeast-2</region>
-				</configuration>
 				<executions>
 					<execution>
 						<goals>
@@ -101,6 +93,19 @@
 						</configuration>
 					</execution>
 				</executions>
+			</plugin>
+			<!-- Puts the application together from its components' definitions, and deploys it -->
+			<plugin>
+				<groupId>net.officefloor.build</groupId>
+				<artifactId>officebuild-maven-plugin</artifactId>
+				<configuration>
+					<components>
+						<component>.</component>
+						<component>../web</component>
+					</components>
+					<application>officecloud-check</application>
+					<region>ap-southeast-2</region>
+				</configuration>
 			</plugin>
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>
