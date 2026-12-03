@@ -19,8 +19,9 @@
 	<properties>
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 		<maven.compiler.release>17</maven.compiler.release>
-		<officecloud-version>1.0.0-SNAPSHOT</officecloud-version>
 		<officebuild-version>1.0.0-SNAPSHOT</officebuild-version>
+		<!-- Only for OfficeCloud's Maven plugin, as a BOM cannot manage plugins. Keep it the platform's OfficeCloud version -->
+		<officecloud-version>1.0.0-SNAPSHOT</officecloud-version>
 		<compiler-version>3.16.0</compiler-version>
 		<surefire-version>3.6.1</surefire-version>
 		<dependency-version>3.8.1</dependency-version>
@@ -30,21 +31,19 @@
 	</modules>
 	<dependencyManagement>
 		<dependencies>
-			<!-- OfficeCloud, which brings OfficeFloor and the AWS SDK -->
-			<dependency>
-				<groupId>net.officefloor.cloud</groupId>
-				<artifactId>bom</artifactId>
-				<version>${officecloud-version}</version>
-				<type>pom</type>
-				<scope>import</scope>
-			</dependency>
-			<!-- OfficeBuild, the tools to deploy it, used by the check in AWS -->
+			<!-- The platform, the components applications are made from, which brings OfficeCloud and OfficeFloor -->
 			<dependency>
 				<groupId>net.officefloor.build</groupId>
-				<artifactId>bom</artifactId>
+				<artifactId>platform</artifactId>
 				<version>${officebuild-version}</version>
 				<type>pom</type>
 				<scope>import</scope>
+			</dependency>
+			<!-- OfficeBuild's deployer, not in the platform, used by the check in AWS -->
+			<dependency>
+				<groupId>net.officefloor.build</groupId>
+				<artifactId>officebuild_deployer</artifactId>
+				<version>${officebuild-version}</version>
 			</dependency>
 		</dependencies>
 	</dependencyManagement>
