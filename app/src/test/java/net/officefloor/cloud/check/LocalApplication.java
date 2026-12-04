@@ -108,7 +108,7 @@ public class LocalApplication implements AutoCloseable {
 		Path root = root();
 
 		// Build the front end, with its definition
-		npm(root.resolve("web"), Map.of(), "run", "build");
+		pnpm(root.resolve("web"), Map.of(), "run", "build");
 		if (!Files.isRegularFile(root.resolve("web/dist/.officecloud/component.json"))) {
 			throw new IllegalStateException("Front end did not describe its infrastructure");
 		}
@@ -159,19 +159,21 @@ public class LocalApplication implements AutoCloseable {
 	}
 
 	/**
-	 * Runs npm in a folder, installing its packages first when missing.
+	 * Runs pnpm in a folder, installing its packages first when missing. pnpm
+	 * rather than npm, as it runs no package's install scripts unless allowed, and
+	 * installs exactly what its lock file names.
 	 *
 	 * @param folder      Folder.
 	 * @param environment Extra environment variables.
-	 * @param arguments   Arguments to npm.
-	 * @throws Exception If npm fails.
+	 * @param arguments   Arguments to pnpm.
+	 * @throws Exception If pnpm fails.
 	 */
-	public static void npm(Path folder, Map<String, String> environment, String... arguments) throws Exception {
+	public static void pnpm(Path folder, Map<String, String> environment, String... arguments) throws Exception {
 		if (!Files.isDirectory(folder.resolve("node_modules"))) {
-			run(folder, Map.of(), "npm", "install", "--no-audit", "--no-fund");
+			run(folder, Map.of(), "pnpm", "install", "--frozen-lockfile");
 		}
 		String[] command = new String[arguments.length + 1];
-		command[0] = "npm";
+		command[0] = "pnpm";
 		System.arraycopy(arguments, 0, command, 1, arguments.length);
 		run(folder, environment, command);
 	}

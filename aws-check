@@ -28,8 +28,8 @@ fi
 
 # Build the front end, and the application, describing it with the address
 # email is sent from
-(cd web && npm install --no-audit --no-fund > /dev/null && npm run build)
-(cd e2e && npm install --no-audit --no-fund > /dev/null)
+(cd web && pnpm install --frozen-lockfile > /dev/null && pnpm run build)
+(cd e2e && pnpm install --frozen-lockfile > /dev/null)
 mvn -q -pl app -am install -DskipTests "-Dofficecloud.check.email.from=$CHECK_EMAIL"
 
 # Deploy, removing everything afterwards unless kept

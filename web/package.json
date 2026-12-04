@@ -11,5 +11,6 @@
   "devDependencies": {
     "officecloud-vite-plugin": "file:../../OfficeCloud/frontend/vite-plugin",
     "vite": "8.3.8"
-  }
+  },
+  "packageManager": "pnpm@12.26.0"
 }

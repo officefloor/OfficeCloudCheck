@@ -84,7 +84,7 @@ public class AwsCheck {
 		awaitReady(address);
 
 		// The same Playwright tests as locally
-		ProcessBuilder playwright = new ProcessBuilder("npm", "test").directory(root.resolve("e2e").toFile())
+		ProcessBuilder playwright = new ProcessBuilder("pnpm", "test").directory(root.resolve("e2e").toFile())
 				.inheritIO();
 		playwright.environment().putAll(Map.of("CHECK_BASE_URL", address, "CHECK_LOCAL", "false", "CHECK_USERNAME",
 				LocalApplication.USERNAME, "CHECK_PASSWORD", password, "CHECK_EMAIL_TO", email));

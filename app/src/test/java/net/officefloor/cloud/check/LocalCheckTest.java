@@ -55,7 +55,7 @@ public class LocalCheckTest {
 		try (LocalApplication application = new LocalApplication(emulator, cognito, PORT)) {
 
 			// The same Playwright tests as in AWS
-			LocalApplication.npm(LocalApplication.root().resolve("e2e"),
+			LocalApplication.pnpm(LocalApplication.root().resolve("e2e"),
 					Map.of("CHECK_BASE_URL", application.getUrl().toString(), "CHECK_LOCAL", "true", "CHECK_USERNAME",
 							LocalApplication.USERNAME, "CHECK_PASSWORD", LocalApplication.PASSWORD, "CHECK_EMAIL_TO",
 							emailTo),

@@ -40,7 +40,7 @@ mvn verify
 
 This starts AWS Emulator and PostgreSQL in Docker, builds the front end, opens the application, which deploys what it describes to the emulator, makes the user, and runs the Playwright tests.
 
-The first run downloads Playwright's Chromium: `npx playwright install chromium` in `e2e`.
+The first run downloads Playwright's Chromium: `pnpm exec playwright install chromium` in `e2e`.
 
 ## Using it in your browser
 
@@ -70,7 +70,7 @@ Against any running copy of the application:
 | `CHECK_EMAIL_TO` | Address to send the email to |
 
 ```
-cd e2e && npm test
+cd e2e && pnpm test
 ```
 
 ## Checking in AWS
