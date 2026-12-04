@@ -74,10 +74,10 @@
 	</dependencies>
 	<build>
 		<plugins>
-			<!-- Describes the application's infrastructure while building -->
+			<!-- Describes the application's infrastructure while building, and puts it together from its components' definitions to deploy it -->
 			<plugin>
-				<groupId>net.officefloor.cloud</groupId>
-				<artifactId>officecloud-maven-plugin</artifactId>
+				<groupId>net.officefloor.build</groupId>
+				<artifactId>officebuild-maven-plugin</artifactId>
 				<executions>
 					<execution>
 						<goals>
@@ -93,11 +93,6 @@
 						</configuration>
 					</execution>
 				</executions>
-			</plugin>
-			<!-- Puts the application together from its components' definitions, and deploys it -->
-			<plugin>
-				<groupId>net.officefloor.build</groupId>
-				<artifactId>officebuild-maven-plugin</artifactId>
 				<configuration>
 					<components>
 						<component>.</component>

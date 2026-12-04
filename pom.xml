@@ -20,8 +20,6 @@
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 		<maven.compiler.release>17</maven.compiler.release>
 		<officebuild-version>1.0.0-SNAPSHOT</officebuild-version>
-		<!-- Only for OfficeCloud's Maven plugin, as a BOM cannot manage plugins. Keep it the platform's OfficeCloud version -->
-		<officecloud-version>1.0.0-SNAPSHOT</officecloud-version>
 		<compiler-version>3.16.0</compiler-version>
 		<surefire-version>3.6.1</surefire-version>
 		<dependency-version>3.8.1</dependency-version>
@@ -64,11 +62,6 @@
 					<groupId>org.apache.maven.plugins</groupId>
 					<artifactId>maven-dependency-plugin</artifactId>
 					<version>${dependency-version}</version>
-				</plugin>
-				<plugin>
-					<groupId>net.officefloor.cloud</groupId>
-					<artifactId>officecloud-maven-plugin</artifactId>
-					<version>${officecloud-version}</version>
 				</plugin>
 				<plugin>
 					<groupId>net.officefloor.build</groupId>
