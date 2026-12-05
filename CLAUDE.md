@@ -14,6 +14,8 @@ The rules of OfficeCloud apply here too: see `~/OfficeCloud/CLAUDE.md`. In parti
 
 This repository depends on OfficeCloud, and later on OfficePayment and others. They never depend on it.
 
-Build with `mvn verify`. It needs Docker, Node 20 or later, and the snapshots of OfficeCloud and OfficeBuild installed, in that order. OfficeBuild holds the tools that deploy it.
+Build with `mvn verify`.
+
+* `test-local.sh` runs this check, against every part as built locally. It has no `build-local.sh`, as it holds only tests. OfficeBootstrap's `build-all.sh` runs it after every repository is built, so how it is run is decided here. It needs Docker, Node 20 or later, and the snapshots of OfficeCloud and OfficeBuild installed, in that order. OfficeBuild holds the tools that deploy it.
 
 Commit directly to `main`, only when asked.
