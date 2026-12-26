@@ -8,7 +8,7 @@ import java.util.Map;
 import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.extension.RegisterExtension;
 
-import net.officefloor.cloud.authentication.test.CognitoExtension;
+import net.officefloor.cloud.cognito.test.CognitoExtension;
 import net.officefloor.cloud.awsemulator.AwsEmulatorExtension;
 import net.officefloor.cloud.awsemulator.UsesAwsEmulatorTest;
 import net.officefloor.cloud.database.test.LocalDatabaseExtension;

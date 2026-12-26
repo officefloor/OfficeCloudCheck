@@ -8,7 +8,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.Locale;
 import java.util.concurrent.atomic.AtomicBoolean;
 
-import net.officefloor.cloud.authentication.test.CognitoExtension;
+import net.officefloor.cloud.cognito.test.CognitoExtension;
 import net.officefloor.cloud.awsemulator.AwsEmulatorExtension;
 import net.officefloor.cloud.database.test.LocalDatabaseExtension;
 import net.officefloor.cloud.secrets.test.SecretsExtension;

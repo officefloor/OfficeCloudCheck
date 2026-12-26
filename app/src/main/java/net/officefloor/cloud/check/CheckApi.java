@@ -10,7 +10,7 @@ import java.util.Set;
 import java.util.UUID;
 
 import jakarta.persistence.EntityManager;
-import net.officefloor.cloud.authentication.CognitoClaims;
+import net.officefloor.cloud.cognito.CognitoClaims;
 import net.officefloor.cloud.email.Email;
 import net.officefloor.cloud.email.EmailSender;
 import net.officefloor.cloud.storage.FileStore;

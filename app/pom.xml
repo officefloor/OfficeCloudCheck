@@ -27,7 +27,12 @@
 		</dependency>
 		<dependency>
 			<groupId>net.officefloor.cloud</groupId>
-			<artifactId>officecloud_authentication</artifactId>
+			<artifactId>officecloud_cognito</artifactId>
+		</dependency>
+		<!-- Each way of signing in is a plug in, working by being on the class path -->
+		<dependency>
+			<groupId>net.officefloor.authentication</groupId>
+			<artifactId>officeauthentication_password</artifactId>
 		</dependency>
 		<dependency>
 			<groupId>net.officefloor.cloud</groupId>
@@ -42,6 +47,27 @@
 			<artifactId>officecloud_storage</artifactId>
 		</dependency>
 		<!-- Tests -->
+		<!-- Providers to sign in through, against the local stand in. Deployed, each needs its app id and secret, so take away its scope only to check it by hand in AWS -->
+		<dependency>
+			<groupId>net.officefloor.authentication</groupId>
+			<artifactId>officeauthentication_google</artifactId>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>net.officefloor.authentication</groupId>
+			<artifactId>officeauthentication_facebook</artifactId>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>net.officefloor.authentication</groupId>
+			<artifactId>officeauthentication_apple</artifactId>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>net.officefloor.authentication</groupId>
+			<artifactId>officeauthentication_amazon</artifactId>
+			<scope>test</scope>
+		</dependency>
 		<dependency>
 			<groupId>net.officefloor.cloud</groupId>
 			<artifactId>officecloud_awsemulator</artifactId>

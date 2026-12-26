@@ -11,7 +11,7 @@ import java.time.Duration;
 import java.util.Base64;
 import java.util.Map;
 
-import net.officefloor.cloud.authentication.CognitoUserPoolDeployment;
+import net.officefloor.cloud.cognito.CognitoUserPoolDeployment;
 import net.officefloor.cloud.cloudformation.CloudFormationTemplate;
 import net.officefloor.build.deployer.AwsAccess;
 import software.amazon.awssdk.regions.Region;
