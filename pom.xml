@@ -22,7 +22,7 @@
 		<officebuild-version>1.0.0-SNAPSHOT</officebuild-version>
 		<compiler-version>3.16.0</compiler-version>
 		<surefire-version>3.6.1</surefire-version>
-		<dependency-version>3.8.1</dependency-version>
+		<dependency-version>3.11.0</dependency-version>
 	</properties>
 	<modules>
 		<module>app</module>
