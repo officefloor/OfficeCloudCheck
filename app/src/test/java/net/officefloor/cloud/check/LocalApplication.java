@@ -77,6 +77,12 @@ public class LocalApplication implements AutoCloseable {
 	 */
 	public static CognitoExtension cognito(AbstractAwsEmulatorConnectJunit emulator, SecretsExtension secrets,
 			int port) {
+
+		// Signing in with a password needs reCAPTCHA's keys, though nothing here is
+		// asked for that checks it
+		emulator.provideSecret("recaptcha.site_key", "local-site-key");
+		emulator.provideSecret("recaptcha.secret_key", "local-secret-key");
+
 		return new CognitoExtension(emulator, secrets).user(USERNAME, PASSWORD)
 				.signInProvider(new GoogleSignIn(), new FacebookSignIn(), new AppleSignIn(), new AmazonSignIn())
 				.callbackUrl(origin(port) + "/auth/callback")
