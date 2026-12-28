@@ -15,7 +15,8 @@ updates:
 - package-ecosystem: npm
   directories:
   - "/e2e"
-  - "/web"
+  # Left out until the Vite plugin is on npm, as Dependabot can not find it, so
+  # updates nothing there: - "/web"
   schedule:
     interval: daily
     time: "06:00"
