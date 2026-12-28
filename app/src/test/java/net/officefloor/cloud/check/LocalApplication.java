@@ -8,11 +8,11 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Map;
 
-import net.officefloor.cloud.authentication.provider.AmazonSignIn;
-import net.officefloor.cloud.authentication.provider.AppleSignIn;
-import net.officefloor.cloud.authentication.provider.FacebookSignIn;
-import net.officefloor.cloud.authentication.provider.GoogleSignIn;
-import net.officefloor.cloud.authentication.test.CognitoExtension;
+import net.officefloor.authentication.amazon.AmazonSignIn;
+import net.officefloor.authentication.apple.AppleSignIn;
+import net.officefloor.authentication.facebook.FacebookSignIn;
+import net.officefloor.authentication.google.GoogleSignIn;
+import net.officefloor.cloud.cognito.test.CognitoExtension;
 import net.officefloor.cloud.awsemulator.AbstractAwsEmulatorConnectJunit;
 import net.officefloor.cloud.awsemulator.lambda.FunctionInvoker;
 import net.officefloor.cloud.awsemulator.lambda.LocalFunctionUrl;
@@ -77,6 +77,12 @@ public class LocalApplication implements AutoCloseable {
 	 */
 	public static CognitoExtension cognito(AbstractAwsEmulatorConnectJunit emulator, SecretsExtension secrets,
 			int port) {
+
+		// Signing in with a password needs reCAPTCHA's keys, though nothing here is
+		// asked for that checks it
+		emulator.provideSecret("recaptcha.site_key", "local-site-key");
+		emulator.provideSecret("recaptcha.secret_key", "local-secret-key");
+
 		return new CognitoExtension(emulator, secrets).user(USERNAME, PASSWORD)
 				.signInProvider(new GoogleSignIn(), new FacebookSignIn(), new AppleSignIn(), new AmazonSignIn())
 				.callbackUrl(origin(port) + "/auth/callback")

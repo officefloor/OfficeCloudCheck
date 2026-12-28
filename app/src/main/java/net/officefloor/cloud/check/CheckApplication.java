@@ -1,7 +1,7 @@
 package net.officefloor.cloud.check;
 
-import net.officefloor.cloud.authentication.CognitoHttpSecurity;
-import net.officefloor.cloud.authentication.CognitoLoginManagedObjectSource;
+import net.officefloor.cloud.cognito.CognitoHttpSecurity;
+import net.officefloor.cloud.cognito.CognitoLoginManagedObjectSource;
 import net.officefloor.cloud.cloudformation.AwsDeployment;
 import net.officefloor.cloud.database.DatabaseDataSourceManagedObjectSource;
 import net.officefloor.cloud.s3.FileStoreManagedObjectSource;
@@ -44,9 +44,10 @@ public class CheckApplication implements WoofExtensionServiceFactory, WoofExtens
 	public static final String ORIGINS = "officecloud.check.origins";
 
 	/**
-	 * Setting of the third party providers users may sign in with, separated by
-	 * commas, such as <code>google,facebook,apple,amazon</code>. Each needs its
-	 * app id and secret from the provider. None when not set.
+	 * Setting of the third party providers the page offers to sign in with,
+	 * separated by commas, such as <code>google,facebook,apple,amazon</code>. Each
+	 * needs its plug in on the class path, and its app id and secret from the
+	 * provider. None when not set.
 	 */
 	public static final String PROVIDERS = "officecloud.check.providers";
 
@@ -137,7 +138,6 @@ public class CheckApplication implements WoofExtensionServiceFactory, WoofExtens
 					// The application's own user pool, described for the deployment
 					if (providers != null) {
 						// Behind CloudFront, on the address the deployer gives
-						login.addProperty(CognitoLoginManagedObjectSource.PROPERTY_PROVIDERS, providers);
 						login.addProperty(CognitoLoginManagedObjectSource.PROPERTY_CALLBACK_URL,
 								((origins == null) ? "" : origins.split(",")[0].trim()) + "/auth/callback");
 						String domain = setting(COGNITO_DOMAIN, null);

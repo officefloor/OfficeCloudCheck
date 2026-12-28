@@ -185,7 +185,7 @@ importers:
 
   .:
     devDependencies:
-      officecloud-vite-plugin:
+      '@officefloor/officecloud-vite':
         specifier: file:../../OfficeCloud/frontend/vite-plugin
         version: file:../../OfficeCloud/frontend/vite-plugin(vite@8.3.8)
       vite:
@@ -209,6 +209,13 @@ packages:
     peerDependencies:
       '@emnapi/core': ^1.7.1 || 2.0.0-beta.2
       '@emnapi/runtime': ^1.7.1 || 2.0.0-beta.2
+
+  '@officefloor/officecloud-vite@file:../../OfficeCloud/frontend/vite-plugin':
+    resolution: {directory: ../../OfficeCloud/frontend/vite-plugin, type: directory}
+    engines: {node: '>=20'}
+    hasBin: true
+    peerDependencies:
+      vite: '>=5'
 
   '@oxc-project/types@0.156.0':
     resolution: {integrity: sha512-1Duyg48TdJNdyhEB8Xn1L36bT9Pv6GUtlKjHxOys8xkaF/rQq3XJE+bAurSK/AgIz5mGFsb77cn9Pb20+WCScw==}
@@ -417,13 +424,6 @@ packages:
     engines: {node: ^10 || ^12 || ^13.7 || ^14 || >=15.0.1}
     hasBin: true
 
-  officecloud-vite-plugin@file:../../OfficeCloud/frontend/vite-plugin:
-    resolution: {directory: ../../OfficeCloud/frontend/vite-plugin, type: directory}
-    engines: {node: '>=20'}
-    hasBin: true
-    peerDependencies:
-      vite: '>=5'
-
   picocolors@1.1.1:
     resolution: {integrity: sha512-xceH2snhtb5M9liqDsmEw56le376mTZkEX/jEb/RxNFyegNul7eNslCXP9FDj/Lcu0X8KEyMceP2ntpaHrDEVA==}
 
@@ -518,6 +518,10 @@ snapshots:
       '@emnapi/runtime': 2.0.0-beta.2
       '@tybys/wasm-util': 0.10.5
     optional: true
+
+  '@officefloor/officecloud-vite@file:../../OfficeCloud/frontend/vite-plugin(vite@8.3.8)':
+    dependencies:
+      vite: 8.3.8
 
   '@oxc-project/types@0.156.0': {}
 
@@ -639,10 +643,6 @@ snapshots:
       lightningcss-win32-x64-msvc: 1.33.0
 
   nanoid@3.3.20: {}
-
-  officecloud-vite-plugin@file:../../OfficeCloud/frontend/vite-plugin(vite@8.3.8):
-    dependencies:
-      vite: 8.3.8
 
   picocolors@1.1.1: {}
 
