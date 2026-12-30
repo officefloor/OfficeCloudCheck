@@ -13,7 +13,7 @@
 set -e
 cd "$(dirname "$0")"
 : "${CHECK_AWS_PROFILE:?Set CHECK_AWS_PROFILE to the AWS profile to sign in with}"
-PLUGIN=net.officefloor.build:officebuild-maven-plugin:1.0.0-SNAPSHOT
+PLUGIN=net.officefloor.build:officebuild-maven-plugin
 SIGN_IN="-Dofficebuild.profile=$CHECK_AWS_PROFILE"
 
 destroy() {

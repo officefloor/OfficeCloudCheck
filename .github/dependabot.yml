@@ -15,8 +15,8 @@ updates:
 - package-ecosystem: npm
   directories:
   - "/e2e"
-  # Left out until the Vite plugin is on npm, as Dependabot can not find it, so
-  # updates nothing there: - "/web"
+  # Not "/web", as its Vite plugin is OfficeCloud's own folder beside this, so what
+  # is checked is what is built here, and Dependabot can not find it
   schedule:
     interval: daily
     time: "06:00"

@@ -32,7 +32,7 @@ Licence: Apache 2.0.
 
 Needs Java 17 or later, Maven 3.9, Node 20 or later and Docker.
 Build OfficeCloud first, with `mvn -f bom/pom.xml install` in `~/OfficeCloud`, then OfficeAuthentication, with `mvn install` in `~/OfficeAuthentication`, then OfficeBuild, with `mvn -f bom/pom.xml install` in `~/OfficeBuild`, as this uses their snapshots.
-The front end takes the Vite plugin from `../OfficeCloud/frontend/vite-plugin` until it is published.
+The front end takes the Vite plugin from `../OfficeCloud/frontend/vite-plugin`, not npm, so what is checked is what is built here.
 
 ```
 mvn verify
@@ -85,6 +85,6 @@ This builds the front end and the application, deploys them into AWS with `offic
 * `CHECK_EMAIL` is your own address. Email is sent from it and to it. The first time, SES emails it a link to follow, so the email check fails until it is followed. The verification is kept when the application is removed, so it is followed only once.
 * `./aws-check --keep` leaves the application deployed, to look at it in a browser. `./aws-check --destroy` removes it afterwards.
 * The first deployment asks for the user name and password of the application's first administrator, so you can sign in yourself. Press Enter at the password to skip it. It is created with no email, and never asked again while there is an administrator. Or give them as `OFFICECLOUD_ADMINISTRATOR_USERNAME` and `OFFICECLOUD_ADMINISTRATOR_PASSWORD`.
-* To add another user, or set a new password, run in this folder: `mvn -pl app net.officefloor.build:officebuild-maven-plugin:1.0.0-SNAPSHOT:user -Dofficebuild.profile=$CHECK_AWS_PROFILE`.
+* To add another user, or set a new password, run in this folder: `mvn -pl app net.officefloor.build:officebuild-maven-plugin:user -Dofficebuild.profile=$CHECK_AWS_PROFILE`.
 
 It runs in Sydney, `ap-southeast-2`, with only its WAF and its alarm in `us-east-1`, where CloudFront needs them. A first deployment takes some minutes, mostly CloudFront, and removing it takes 10 to 20 minutes while CloudFront removes the distribution from every edge. Signing in through the providers is checked by hand in AWS: each provider needs an app registered with it, its plug in deployed, by taking away its `test` scope in `app/pom.xml`, its app id and secret given through `OFFICECLOUD_SECRET_<NAME>` environment variables, and a Cognito domain.
